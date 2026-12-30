@@ -10,6 +10,8 @@
   "colors": {
     "chrome": "#16161e",
     "canvas": "#16161e",
-    "border": "#292e42"
+    "border": "#292e42",
+    "muted": "#a9b1d6",
+    "dim": "#737aa2"
   }
 }

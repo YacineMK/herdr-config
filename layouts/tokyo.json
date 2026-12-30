@@ -167,13 +167,20 @@
                       "id": "side",
                       "type": "stack",
                       "hidden": true,
-                      "active": "changes",
+                      "active": "explorer",
                       "size": {
                         "px": 340
                       },
                       "min": 240,
                       "max": 900,
                       "children": [
+                        {
+                          "id": "explorer",
+                          "type": "block",
+                          "content": {
+                            "mod": "explorer"
+                          }
+                        },
                         {
                           "id": "changes",
                           "type": "block",

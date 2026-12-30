@@ -1,7 +1,7 @@
 // The icon rail on the right: opens one side panel at a time.
 import { View, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { layout, run, theme } from "herdr";
+import { layout, nextCommand, run, theme } from "herdr";
 
 const PANELS = [
   { id: "explorer", label: "Explorer", icon: "mods/files/folder.svg" },
@@ -31,6 +31,15 @@ function toggle(id) {
 }
 
 export default class Activity extends View {
+  init(_props, cx) {
+    cx.spawn(async () => {
+      for (;;) {
+        const command = await nextCommand();
+        if (PANELS.some((p) => p.id === command)) toggle(command);
+      }
+    });
+  }
+
   render() {
     const t = theme(), open = openPanel();
     return v_flex().size_full().bg(t.chrome).items_center().pt(6).gap(4).children(

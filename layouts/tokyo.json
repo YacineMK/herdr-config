@@ -2,6 +2,7 @@
   "id": "root",
   "type": "column",
   "title": "Tokyo Code",
+  "preview": "layouts/tokyo.svg",
   "titlebar": "none",
   "traffic_lights": [
     12,

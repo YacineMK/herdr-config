@@ -23,5 +23,12 @@ if merged != keys:
     os.replace(target + ".new", target)
 PY
 
+# The Fresh editor: settings you changed there are kept, snippets come from here.
+fresh="${XDG_CONFIG_HOME:-$HOME/.config}/fresh"
+mkdir -p "$fresh/snippets" "$HOME/.local/bin"
+[ -e "$fresh/config.json" ] || cp fresh/config.json "$fresh/"
+cp fresh/snippets/*.json "$fresh/snippets/"
+install -m 755 fresh/snippets-ls "$HOME/.local/bin/"
+
 for mod in mods/*/; do herdr-app check "$app/$mod"; done
 herdr-app do layout.switch --name tokyo

@@ -1,7 +1,7 @@
-// Your open GitHub pull requests and their checks.
+// Your open GitHub pull requests and their checks. Clicking one opens it in the browser.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, theme } from "herdr";
+import { exec, notify, theme } from "herdr";
 import { QUERY, parsePulls } from "./parse.js";
 
 export default class Pulls extends View {
@@ -25,10 +25,21 @@ export default class Pulls extends View {
     });
   }
 
+  visit(url, cx) {
+    cx.spawn(async () => {
+      try {
+        await exec("xdg-open", [url]);
+      } catch (e) {
+        notify({ title: "Could not open the browser", body: String(e), level: "error" });
+      }
+    });
+  }
+
   row(pull, t) {
     const color = { passing: t.done, failing: t.blocked, running: t.working }[pull.checks] ?? t.dim;
-    return h_flex().id(pull.url).h(48).flex_none().px(8).gap(10).items_center().rounded(6)
+    return h_flex().id(pull.url).h(48).flex_none().px(8).gap(10).items_center().rounded(6).cursor_pointer()
       .hover((s) => s.bg(t.hover))
+      .on_click((_e, cx) => this.visit(pull.url, cx))
       .child(div().size(7).flex_none().rounded(4).bg(color))
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().child(pull.title))

@@ -1,7 +1,7 @@
-// Dev servers listening on this computer.
+// Dev servers listening on this computer. Clicking one opens it in the browser.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, home, theme } from "herdr";
+import { exec, home, notify, theme } from "herdr";
 import { inProjects, parseListeners } from "./parse.js";
 
 const FOLDERS = 'for pid; do echo "$pid $(readlink "/proc/$pid/cwd")"; done';
@@ -29,9 +29,20 @@ export default class Servers extends View {
     });
   }
 
+  visit(port, cx) {
+    cx.spawn(async () => {
+      try {
+        await exec("xdg-open", [`http://localhost:${port}`]);
+      } catch (e) {
+        notify({ title: "Could not open the browser", body: String(e), level: "error" });
+      }
+    });
+  }
+
   row(server, t) {
-    return h_flex().id(`port-${server.port}`).h(44).flex_none().px(8).gap(10).items_center().rounded(6)
+    return h_flex().id(`port-${server.port}`).h(44).flex_none().px(8).gap(10).items_center().rounded(6).cursor_pointer()
       .hover((s) => s.bg(t.hover))
+      .on_click((_e, cx) => this.visit(server.port, cx))
       .child(div().size(7).flex_none().rounded(4).bg(t.done))
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().child(server.folder.split("/").pop()))

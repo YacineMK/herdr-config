@@ -7,7 +7,7 @@ app="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 
 # Every copied file reloads the mods on screen and can cut their work short, so show another layout meanwhile.
 herdr-app do layout.switch --name main >/dev/null
-cp -r themes backgrounds layouts mods AGENTS.local.md "$app/"
+cp -r themes backgrounds layouts mods "$app/"
 
 # Adds our shortcuts to keys.json and leaves every other section alone.
 python3 - keys.json "$app/keys.json" <<'PY'
@@ -22,13 +22,6 @@ if merged != keys:
         json.dump(merged, f, indent=2)
     os.replace(target + ".new", target)
 PY
-
-# The Fresh editor: settings you changed there are kept, snippets come from here.
-fresh="${XDG_CONFIG_HOME:-$HOME/.config}/fresh"
-mkdir -p "$fresh/snippets" "$HOME/.local/bin"
-[ -e "$fresh/config.json" ] || cp fresh/config.json "$fresh/"
-cp fresh/snippets/*.json "$fresh/snippets/"
-install -m 755 fresh/snippets-ls "$HOME/.local/bin/"
 
 for mod in mods/*/; do herdr-app check "$app/$mod"; done
 herdr-app do layout.switch --name tokyo

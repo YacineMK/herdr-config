@@ -62,7 +62,7 @@ export default class Explorer extends View {
 
   click(entry, cx) {
     if (!entry.dir) {
-      run("tab.new", { name: entry.name, folder: this.root, argv: ["sh", "-c", 'exec ${EDITOR:-fresh} "$1"', "edit", entry.path] });
+      run("tab.new", { name: entry.name, folder: this.root, argv: ["sh", "-c", 'exec ${EDITOR:-micro} "$1"', "edit", entry.path] });
       return;
     }
     if (!this.open.delete(entry.path)) this.open.add(entry.path);

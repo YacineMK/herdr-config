@@ -190,6 +190,13 @@
                               "bare": true
                             }
                           }
+                        },
+                        {
+                          "id": "servers",
+                          "type": "block",
+                          "content": {
+                            "mod": "servers"
+                          }
                         }
                       ]
                     }

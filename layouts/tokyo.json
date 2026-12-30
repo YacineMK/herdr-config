@@ -189,6 +189,16 @@
           ]
         },
         {
+          "id": "playing",
+          "type": "block",
+          "size": {
+            "px": 54
+          },
+          "content": {
+            "mod": "playing"
+          }
+        },
+        {
           "id": "sidebar-footer",
           "type": "block",
           "size": {
@@ -339,6 +349,20 @@
                       "radius": 11,
                       "content": {
                         "mod": "pulls"
+                      }
+                    },
+                    {
+                      "id": "docker",
+                      "type": "block",
+                      "size": {
+                        "weight": 2
+                      },
+                      "min": 120,
+                      "hidden": true,
+                      "background": "background",
+                      "radius": 11,
+                      "content": {
+                        "mod": "docker"
                       }
                     }
                   ]

@@ -2,6 +2,7 @@
   "layout:tokyo": {
     "ctrl-shift-e": "tab-row.explorer",
     "ctrl-shift-g": "tab-row.changes",
+    "ctrl-shift-d": "tab-row.docker",
     "ctrl-shift-r": "tab-row.pulls",
     "ctrl-shift-s": "pane.split:down"
   }

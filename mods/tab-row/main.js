@@ -44,6 +44,7 @@ const PANELS = [
   { id: "explorer", label: "Files", icon: "mods/files/file.svg", room: 64 },
   { id: "changes", label: "Changes", icon: "mods/changes/changes.svg", room: 86 },
   { id: "pulls", label: "Pull requests", icon: "mods/pulls/pulls.svg", room: 116 },
+  { id: "docker", label: "Docker", icon: "mods/docker/docker.svg", room: 66 },
 ];
 
 function openPanels(root) {

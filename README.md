@@ -22,10 +22,12 @@ It is made for Linux. It needs `python3`, the MesloLGS Nerd Font, and `gh` logge
 |---|---|---|
 | `ctrl-shift-e` | Files | The focused terminal's folder with git colors, opened in `$EDITOR` (or micro) |
 | `ctrl-shift-g` | Changes | Herdr's Git panel: diffs and commits |
+| `ctrl-shift-d` | Docker | Containers by Compose project: start, stop, restart, or click for logs |
 | `ctrl-shift-r` | Pull requests | Your open GitHub pull requests and their checks |
 
 Open any mix of them, from the keyboard or the buttons at the top right. The same keys close a panel.
-`ctrl-shift-s` splits the terminal down. Dev servers running on this computer are listed in the sidebar.
+`ctrl-shift-s` splits the terminal down. Dev servers running on this computer are listed in the sidebar,
+above what Spotify, YouTube or any other player is playing, with controls (through `busctl`, part of systemd).
 
 ## Look
 

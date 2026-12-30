@@ -12,6 +12,8 @@
     "canvas": "#16161e",
     "border": "#292e42",
     "muted": "#a9b1d6",
-    "dim": "#737aa2"
+    "dim": "#737aa2",
+    "accent": "#7aa2f7",
+    "accent_foreground": "#16161e"
   }
 }

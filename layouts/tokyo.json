@@ -161,6 +161,16 @@
           ]
         }
       ]
+    },
+    {
+      "id": "status",
+      "type": "block",
+      "size": {
+        "px": 26
+      },
+      "content": {
+        "mod": "workspace-status"
+      }
     }
   ]
 }

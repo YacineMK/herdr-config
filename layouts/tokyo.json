@@ -192,7 +192,7 @@
           "id": "playing",
           "type": "block",
           "size": {
-            "px": 54
+            "px": 90
           },
           "content": {
             "mod": "playing"

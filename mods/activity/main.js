@@ -1,7 +1,7 @@
 // The icon rail on the right: opens one side panel at a time.
 import { View, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { layout, nextCommand, run, theme } from "herdr";
+import { layout, nextCommand, run, setShared, shared, theme } from "herdr";
 
 const PANELS = [
   { id: "explorer", label: "Explorer", icon: "mods/files/folder.svg" },
@@ -42,6 +42,8 @@ export default class Activity extends View {
 
   render() {
     const t = theme(), open = openPanel();
+    // Panels read this so they only poll while they are on screen.
+    if ((shared("tokyo.panel") ?? null) !== open) setShared("tokyo.panel", open);
     return v_flex().size_full().bg(t.chrome).items_center().pt(6).gap(4).children(
       PANELS.map((p) =>
         h_flex().id(p.id).size(34).items_center().justify_center().rounded(7).cursor_pointer()

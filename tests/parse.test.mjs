@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseListing, visibleRows } from "../mods/explorer/tree.js";
+import { parsePulls } from "../mods/pulls/parse.js";
 import { inProjects, parseListeners } from "../mods/servers/parse.js";
 
 test("explorer lists folders first and hides .git", () => {
@@ -22,4 +23,14 @@ test("servers keep one row per port and only project processes", () => {
   assert.deepEqual(inProjects(listening, "10 /home/me/my app\n11 /home/me\n", "/home/me"), [
     { port: 5173, name: "node", pid: "10", folder: "/home/me/my app" },
   ]);
+});
+
+test("pulls map check states and survive missing ones", () => {
+  const pull = (number, rollup) => ({
+    number, title: "t", url: `u${number}`, isDraft: false,
+    repository: { nameWithOwner: "me/repo" },
+    commits: { nodes: [{ commit: { statusCheckRollup: rollup } }] },
+  });
+  const nodes = [pull(1, { state: "FAILURE" }), pull(2, null), {}];
+  assert.deepEqual(parsePulls(JSON.stringify({ data: { search: { nodes } } })).map((p) => p.checks), ["failing", "no checks"]);
 });

@@ -155,10 +155,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-side",
-                "props": {
-                  "part": "spaces"
-                }
+                "mod": "space-groups"
               }
             },
             {

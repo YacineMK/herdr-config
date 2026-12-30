@@ -8,6 +8,8 @@
     16
   ],
   "theme": "tokyo-night",
+  "font": "MesloLGS Nerd Font",
+  "font_size": 14,
   "background": "chrome",
   "terminal_padding": [
     6,

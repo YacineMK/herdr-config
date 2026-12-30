@@ -1,7 +1,7 @@
 # herdr-config
 
-My setup for the [Herdr](https://herdr.dev) desktop app: Tokyo Night, a VS Code-style side panel and
-shortcuts that stay out of the terminal's way.
+My setup for the [Herdr](https://herdr.dev) desktop app: near-black with Tokyo Night colors, floating cards
+and a night sky behind the sidebar. Shortcuts stay out of the terminal's way.
 
 ## Install
 
@@ -11,7 +11,7 @@ git clone https://github.com/YacineMK/herdr-config && cd herdr-config
 ```
 
 Open Herdr once before installing. The script copies the files into `~/.config/herdr-app`, adds the
-shortcuts to your `keys.json` (the old one is kept as `keys.json.bak`) and switches to the `tokyo` layout.
+shortcuts to your `keys.json` (your original is kept as `keys.json.bak`) and switches to the `tokyo` layout.
 Run it again after editing anything here. `ctrl-shift-l` cycles back to Herdr's own layouts.
 
 It is made for Linux. It needs `python3`, the MesloLGS Nerd Font, and `gh` logged in for pull requests.
@@ -20,15 +20,26 @@ It is made for Linux. It needs `python3`, the MesloLGS Nerd Font, and `gh` logge
 
 | Keys | Panel | What it does |
 |---|---|---|
-| `ctrl-shift-e` | Explorer | Files of the focused terminal's folder, opened in `$EDITOR` (or micro) |
+| `ctrl-shift-e` | Files | The focused terminal's folder with git colors, opened in `$EDITOR` (or micro) |
 | `ctrl-shift-g` | Changes | Herdr's Git panel: diffs and commits |
-| `ctrl-shift-d` | Servers | Dev servers running on this computer, opened in the browser |
 | `ctrl-shift-r` | Pull requests | Your open GitHub pull requests and their checks |
 
-Press the same keys again to close the panel. `ctrl-shift-s` splits the terminal down.
+Open any mix of them, from the keyboard or the buttons at the top right. The same keys close a panel.
+`ctrl-shift-s` splits the terminal down. Dev servers running on this computer are listed in the sidebar.
+
+## Look
+
+Settings > Look switches the sky between Night, Dusk, Aurora and Off, and the space tiles between letters
+and colors. Colors live in `themes/tokyo-night.json`. After editing a picture in `backgrounds/`, restart Herdr.
 
 ## Tests
 
 ```sh
 node --test tests/*.test.mjs
 ```
+
+## Credits
+
+The look is inspired by [herdr-code](https://github.com/hexxt-git/herdr-code). `mods/tab-row` is adapted from
+[Herdr](https://github.com/herdrdev/herdr-app)'s own tab row, under its Apache-2.0 [license](mods/tab-row/LICENSE). File icons are from
+[Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) ([MIT](mods/explorer/material/LICENSE)).

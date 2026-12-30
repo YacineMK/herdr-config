@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""A tiny language server that completes the snippets in ~/.config/fresh/snippets/<language>.json.
+
+The files use VS Code's snippet format: {"name": {"prefix": "...", "body": [...], "description": "..."}}.
+"""
+import json
+import os
+import re
+import sys
+
+FOLDER = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "fresh", "snippets")
+LANGUAGES = {".go": "go", ".py": "python", ".pyi": "python"}
+
+
+def load(language):
+    with open(os.path.join(FOLDER, f"{language}.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def complete(text, line, character, uri):
+    language = LANGUAGES.get(os.path.splitext(uri)[1])
+    lines = text.split("\n")
+    if not language or line >= len(lines):
+        return []
+    # LSP counts columns in UTF-16 units.
+    before = lines[line].encode("utf-16-le")[: character * 2].decode("utf-16-le", "ignore")
+    word = re.search(r"\w*$", before).group()
+    if not word or before[: -len(word)].endswith("."):
+        return []
+    indent = re.match(r"\s*", before).group()
+    items = []
+    for name, snippet in load(language).items():
+        if not snippet["prefix"].startswith(word):
+            continue
+        body = ("\n" + indent).join(snippet["body"])
+        if language == "python":
+            body = body.replace("\t", "    ")
+        items.append({
+            "label": snippet["prefix"],
+            "kind": 15,  # snippet
+            "detail": snippet.get("description", name),
+            "insertTextFormat": 2,
+            "insertTextMode": 1,  # the indentation is already right
+            "textEdit": {
+                "range": {
+                    "start": {"line": line, "character": character - len(word)},
+                    "end": {"line": line, "character": character},
+                },
+                "newText": body,
+            },
+        })
+    return items
+
+
+def read(stream):
+    length = 0
+    while (header := stream.readline()) not in (b"\r\n", b""):
+        if header.lower().startswith(b"content-length:"):
+            length = int(header.split(b":")[1])
+    return json.loads(stream.read(length)) if length else None
+
+
+def main():
+    documents = {}
+    while message := read(sys.stdin.buffer):
+        method, params = message.get("method"), message.get("params") or {}
+        if method == "exit":
+            return
+        document = params.get("textDocument", {})
+        if method == "textDocument/didOpen":
+            documents[document["uri"]] = document["text"]
+        elif method == "textDocument/didChange":
+            documents[document["uri"]] = params["contentChanges"][-1]["text"]
+        elif method == "textDocument/didClose":
+            documents.pop(document["uri"], None)
+        if "id" not in message or not method:
+            continue
+        reply, result = {"jsonrpc": "2.0", "id": message["id"]}, None
+        if method == "initialize":
+            # 1: the editor sends the whole text on every change.
+            result = {"capabilities": {"textDocumentSync": 1, "completionProvider": {}}}
+        elif method == "textDocument/completion":
+            try:
+                result = complete(documents.get(document["uri"], ""), **params["position"], uri=document["uri"])
+            except (OSError, ValueError, KeyError) as error:  # a missing or half-edited snippet file
+                print(f"snippets-ls: {error!r}", file=sys.stderr)
+                result = []
+        body = json.dumps({**reply, "result": result}).encode()
+        sys.stdout.buffer.write(b"Content-Length: %d\r\n\r\n" % len(body) + body)
+        sys.stdout.buffer.flush()
+
+
+if __name__ == "__main__":
+    main()

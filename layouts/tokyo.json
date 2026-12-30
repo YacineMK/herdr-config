@@ -150,7 +150,14 @@
                             "color": "accent"
                           },
                           "focus_lone": false,
-                          "lone": true
+                          "lone": true,
+                          "header": {
+                            "content": {
+                              "mod": "sheet-pane"
+                            },
+                            "program_background": true,
+                            "height": 32
+                          }
                         }
                       }
                     }

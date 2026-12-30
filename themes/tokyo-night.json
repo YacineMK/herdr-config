@@ -14,6 +14,9 @@
     "muted": "#a9b1d6",
     "dim": "#737aa2",
     "accent": "#7aa2f7",
-    "accent_foreground": "#16161e"
+    "accent_foreground": "#16161e",
+    "working": "#e0af68",
+    "blocked": "#f7768e",
+    "done": "#9ece6a"
   }
 }

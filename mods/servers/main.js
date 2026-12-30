@@ -1,7 +1,7 @@
 // Dev servers listening on this computer. Clicking one opens it in the browser.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, home, notify, theme } from "herdr";
+import { exec, home, notify, shared, theme, window } from "herdr";
 import { inProjects, parseListeners } from "./parse.js";
 
 const FOLDERS = 'for pid; do echo "$pid $(readlink "/proc/$pid/cwd")"; done';
@@ -10,6 +10,9 @@ export default class Servers extends View {
   init(_props, cx) {
     this.servers = [];
     this.load(cx);
+    cx.timer.every(5000, (cx) => {
+      if (window()?.active && shared("tokyo.panel") === "servers") this.load(cx);
+    });
   }
 
   load(cx) {

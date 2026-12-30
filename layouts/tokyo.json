@@ -150,6 +150,7 @@
                             "color": "accent"
                           },
                           "focus_lone": false,
+                          "veil": 0.15,
                           "lone": true,
                           "header": {
                             "content": {

@@ -20,3 +20,20 @@ export function visibleRows(folders, open, folder, depth = 0) {
     ...(entry.dir && open.has(entry.path) ? visibleRows(folders, open, entry.path, depth + 1) : []),
   ]);
 }
+
+// Reads the repo's top folder, a newline, then `git status --porcelain -z`, into path -> mark.
+// Every folder above a change is marked too.
+export function parseMarks(stdout) {
+  const end = stdout.indexOf("\n"), top = stdout.slice(0, end), marks = new Map();
+  if (end < 0) return marks;
+  for (const line of stdout.slice(end + 1).split("\0").filter(Boolean)) {
+    const code = line.slice(0, 2);
+    const mark = code === "??" ? "U" : /U|AA|DD/.test(code) ? "!" : code.includes("D") ? "D" : code.includes("A") ? "A" : "M";
+    let path = `${top}/${line.slice(3)}`;
+    marks.set(path, mark);
+    while ((path = path.slice(0, path.lastIndexOf("/"))).length > top.length) {
+      if (marks.get(path) !== "M") marks.set(path, mark);
+    }
+  }
+  return marks;
+}

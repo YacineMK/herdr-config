@@ -1,7 +1,9 @@
 // Run with: node --test tests/*.test.mjs
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { parseListing, visibleRows } from "../mods/explorer/tree.js";
+import { iconFor } from "../mods/explorer/icons.js";
+import { parseListing, parseMarks, visibleRows } from "../mods/explorer/tree.js";
 import { parsePulls } from "../mods/pulls/parse.js";
 import { inProjects, parseListeners } from "../mods/servers/parse.js";
 
@@ -9,6 +11,24 @@ test("explorer lists folders first and hides .git", () => {
   const folders = parseListing("/p\0f\0b.js\0/p\0d\0src\0/p\0d\0.git\0/p/src\0f\0a b.js\0");
   assert.deepEqual(visibleRows(folders, new Set(), "/p").map((r) => r.name), ["src", "b.js"]);
   assert.deepEqual(visibleRows(folders, new Set(["/p/src"]), "/p").map((r) => r.path), ["/p/src", "/p/src/a b.js", "/p/b.js"]);
+});
+
+test("explorer marks changed files and the folders above them", () => {
+  const marks = parseMarks("/p\n M src/a b.js\0?? src/new/c.js\0UU d.js\0");
+  assert.deepEqual([...marks], [["/p/src/a b.js", "M"], ["/p/src", "M"], ["/p/src/new/c.js", "U"], ["/p/src/new", "U"], ["/p/d.js", "!"]]);
+  assert.equal(parseMarks("").size, 0);
+});
+
+test("explorer icons match names, long endings and folders", () => {
+  const icon = (name, dir = false, open = false) => iconFor({ name, dir }, open).split("/").pop();
+  assert.equal(icon("a.test.js"), "test-js.svg");
+  assert.equal(icon("Dockerfile"), "docker.svg");
+  assert.equal(icon("constructor"), "file.svg");
+  assert.equal(icon("src", true, true), "folder-src-open.svg");
+  assert.equal(icon("whatever", true), "folder.svg");
+  for (const name of ["main.go", "app.py", "a.ts", "b.sql", "c.yaml", "d.json", "e.sh", "f.rs", "go.mod", "x.unknown"]) {
+    assert.ok(existsSync(new URL(`../${iconFor({ name, dir: false })}`, import.meta.url)), name);
+  }
 });
 
 test("servers keep one row per port and only project processes", () => {

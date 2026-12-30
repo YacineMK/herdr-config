@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
+import { parseContainers } from "../mods/docker/parse.js";
 import { iconFor } from "../mods/explorer/icons.js";
 import { parseListing, parseMarks, visibleRows } from "../mods/explorer/tree.js";
+import { parsePlayers, parseTrack, pickTrack } from "../mods/playing/parse.js";
 import { parsePulls } from "../mods/pulls/parse.js";
 import { inProjects, parseListeners } from "../mods/servers/parse.js";
 
@@ -53,4 +55,28 @@ test("pulls map check states and survive missing ones", () => {
   });
   const nodes = [pull(1, { state: "FAILURE" }), pull(2, null), {}];
   assert.deepEqual(parsePulls(JSON.stringify({ data: { search: { nodes } } })).map((p) => p.checks), ["failing", "no checks"]);
+});
+
+test("docker groups by project and reads ports and health", () => {
+  const line = (ID, Names, State, Status, Ports, Labels) => JSON.stringify({ ID, Names, State, Status, Ports, Labels });
+  const list = parseContainers([
+    line("1", "solo", "exited", "Exited (0) 2 days ago", "", ""),
+    line("2", "app-db-1", "running", "Up 2 hours (unhealthy)", "0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp, 9000/tcp",
+      "com.docker.compose.project.working_dir=/x,com.docker.compose.project=app,com.docker.compose.service=db"),
+  ].join("\n") + "\n");
+  assert.deepEqual(list.map((c) => [c.name, c.project, c.running, c.health, c.ports]), [
+    ["db", "app", true, "bad", ["5432"]], ["solo", "Other", false, "ok", []],
+  ]);
+});
+
+test("playing finds the player that matters", () => {
+  const firefox = "org.mpris.MediaPlayer2.firefox.instance_1", spotify = "org.mpris.MediaPlayer2.spotify";
+  assert.deepEqual(parsePlayers(JSON.stringify({ data: [["org.a", firefox, spotify]] })), [firefox, spotify]);
+  const track = (player, status, metadata) => parseTrack(player, `${JSON.stringify({ data: status })}\n${JSON.stringify({ data: metadata })}\n`);
+  const video = track(firefox, "Paused", { "xesam:title": { data: "Video" }, "xesam:url": { data: "https://www.youtube.com/watch?v=1" } });
+  const song = track(spotify, "Playing", { "xesam:title": { data: "Song" }, "xesam:artist": { data: ["A", "B"] } });
+  assert.deepEqual([video.source, song.source, song.artist], ["youtube", "spotify", "A, B"]);
+  assert.equal(pickTrack([video, song], firefox).title, "Song");
+  assert.equal(pickTrack([video, { ...song, playing: false }], spotify).title, "Song");
+  assert.equal(pickTrack([track(firefox, "Stopped", {})], null), null);
 });

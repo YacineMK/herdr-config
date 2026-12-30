@@ -197,6 +197,13 @@
                           "content": {
                             "mod": "servers"
                           }
+                        },
+                        {
+                          "id": "pulls",
+                          "type": "block",
+                          "content": {
+                            "mod": "pulls"
+                          }
                         }
                       ]
                     }

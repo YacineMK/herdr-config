@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 app="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 [ -d "$app" ] || { echo "No Herdr folder at $app: open Herdr once first." >&2; exit 1; }
 
-cp -r themes layouts mods "$app/"
+cp -r themes layouts mods AGENTS.local.md "$app/"
 
 # Adds our shortcuts to keys.json and leaves every other section alone.
 python3 - keys.json "$app/keys.json" <<'PY'

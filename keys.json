@@ -1,0 +1,8 @@
+{
+  "layout:tokyo": {
+    "ctrl-shift-e": "activity.explorer",
+    "ctrl-shift-g": "activity.changes",
+    "ctrl-shift-d": "activity.servers",
+    "ctrl-shift-r": "activity.pulls"
+  }
+}

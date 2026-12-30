@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { parseContainers } from "../mods/docker/parse.js";
 import { iconFor } from "../mods/explorer/icons.js";
 import { parseListing, parseMarks, visibleRows } from "../mods/explorer/tree.js";
-import { parsePlayers, parseTrack, pickTrack } from "../mods/playing/parse.js";
+import { coverFile, parsePlayers, parseTrack, pickTrack } from "../mods/playing/parse.js";
 import { parsePulls } from "../mods/pulls/parse.js";
 import { inProjects, parseListeners } from "../mods/servers/parse.js";
 
@@ -79,4 +79,12 @@ test("playing finds the player that matters", () => {
   assert.equal(pickTrack([video, song], firefox).title, "Song");
   assert.equal(pickTrack([video, { ...song, playing: false }], spotify).title, "Song");
   assert.equal(pickTrack([track(firefox, "Stopped", {})], null), null);
+});
+
+test("covers get a safe name of their own", () => {
+  assert.match(coverFile("file:///tmp/a b/5382_5.png"), /^[0-9a-f]+\.png$/);
+  assert.match(coverFile("https://i.scdn.co/image/ab67616d"), /^[0-9a-f]+\.jpg$/);
+  assert.notEqual(coverFile("https://a/1"), coverFile("https://a/2"));
+  assert.equal(coverFile("data:image/png;base64,xx"), null);
+  assert.equal(coverFile(""), null);
 });

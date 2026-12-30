@@ -1,11 +1,21 @@
 // What Spotify, YouTube or any other player is playing, with controls.
-import { View, div, svg } from "gpui-kit";
+import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, notify, settings, theme, window } from "herdr";
-import { parsePlayers, parseTrack, pickTrack } from "./parse.js";
+import { appHome, exec, notify, settings, theme, window } from "herdr";
+import { coverFile, parsePlayers, parseTrack, pickTrack } from "./parse.js";
 
 const PATH = "/org/mpris/MediaPlayer2", PLAYER = "org.mpris.MediaPlayer2.Player";
+const NAMES = { spotify: "Spotify", youtube: "YouTube" };
 const COLORS = { spotify: "ansi2", youtube: "ansi1", other: "accent" };
+// Fetches one cover into the folder, then drops the older ones.
+const COVER = `mkdir -p "$1" && cd "$1" || exit 1
+if [ ! -s "$3" ]; then
+  case "$2" in
+    https://*) curl -fsSL --proto =https --max-time 10 --max-filesize 5000000 -o "$3.part" -- "$2" ;;
+    *) cp -- "$2" "$3.part" ;;
+  esac && mv -- "$3.part" "$3" || exit 1
+fi
+find . -maxdepth 1 -type f ! -name "$3" -delete`;
 const bus = (...args) => exec("busctl", ["--user", "--json=short", ...args], { timeout: 3000 });
 
 export default class Playing extends View {
@@ -34,7 +44,22 @@ export default class Playing extends View {
       if (JSON.stringify(track) === JSON.stringify(this.track)) return;
       this.track = track;
       cx.notify();
+      if (track?.cover !== this.coverUrl) await this.loadCover(track?.cover, cx);
     });
+  }
+
+  async loadCover(url, cx) {
+    this.coverUrl = url;
+    this.cover = null;
+    const file = coverFile(url ?? "");
+    if (file) {
+      try {
+        const source = url.startsWith("file://") ? decodeURIComponent(url.slice(7)) : url;
+        const result = await exec("sh", ["-c", COVER, "cover", `${appHome()}/covers`, source, file]);
+        if (this.coverUrl === url && result.code === 0) this.cover = `covers/${file}`;
+      } catch {} // No cover: the music note stays.
+    }
+    cx.notify();
   }
 
   press(method, cx) {
@@ -60,17 +85,23 @@ export default class Playing extends View {
 
   render() {
     const t = theme(), track = this.track, narrow = this.width < 160;
+    // Video thumbnails are 16:9, album covers are square.
+    const wide = track?.source === "youtube" && Boolean(this.cover);
     const toggle = track && this.button(track.playing ? "pause" : "play", track.playing ? "Pause" : "Play", "PlayPause", t);
-    return h_flex().id("root").size_full().px(narrow ? 0 : 16).gap(10).items_center().border_t(1).border_color(t.border)
+    return h_flex().id("root").size_full().px(narrow ? 0 : 12).gap(12).items_center().border_t(1).border_color(t.border)
       .text_size(12.5).text_color(t.foreground)
       .on_size_change((size, cx) => { this.width = size.width / settings().zoom; cx.notify(); })
       .when(narrow, (el) => el.justify_center().when(Boolean(track), (el) => el.child(toggle)))
       .when(!narrow, (el) => el
-        .child(svg("mods/playing/music.svg").size(16).flex_none().text_color(track ? t[COLORS[track.source]] : t.dim))
+        .child(h_flex().w(wide ? 100 : 64).h(wide ? 56 : 64).flex_none().items_center().justify_center().rounded(8).overflow_hidden().bg(t.hover)
+          .when(Boolean(this.cover), (el) => el.child(image(this.cover).size_full().rounded(8)))
+          .when(!this.cover, (el) => el.child(svg("mods/playing/music.svg").size(24).text_color(track ? t[COLORS[track.source]] : t.dim))))
         .child(v_flex().flex_1().min_w(0)
-          .child(div().truncate().text_color(track ? t.foreground : t.dim).child(track?.title ?? "Nothing playing"))
-          .when(Boolean(track?.artist), (el) => el.child(div().truncate().text_size(11.5).text_color(t.dim).child(track.artist))))
-        .when(Boolean(track), (el) => el.child(h_flex().flex_none().mr(-8)
-          .child(this.button("previous", "Previous", "Previous", t)).child(toggle).child(this.button("next", "Next", "Next", t)))));
+          .child(div().truncate().font_medium().text_color(track ? t.foreground : t.dim).child(track?.title ?? "Nothing playing"))
+          .when(Boolean(track?.artist), (el) => el.child(div().truncate().text_size(11.5).text_color(t.dim).child(track.artist)))
+          .when(Boolean(track), (el) => el.child(h_flex().mt(4).ml(-6).gap(4).items_center()
+            .child(this.button("previous", "Previous", "Previous", t)).child(toggle).child(this.button("next", "Next", "Next", t))
+            .child(div().flex_1())
+            .when(!wide && track.source !== "other", (el) => el.child(div().flex_none().text_size(10.5).text_color(t[COLORS[track.source]]).child(NAMES[track.source])))))));
   }
 }

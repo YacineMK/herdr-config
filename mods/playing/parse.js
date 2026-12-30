@@ -15,10 +15,19 @@ export function parseTrack(player, stdout) {
     playing: status === "Playing",
     stopped: status === "Stopped",
     title: read("xesam:title"),
+    cover: read("mpris:artUrl"),
     artist: [read("xesam:artist")].flat().join(", "),
     source: player.startsWith(`${PREFIX}spotify`) || url.startsWith("https://open.spotify.com/") ? "spotify"
       : /^https:\/\/((www|music|m)\.)?youtube\.com\//.test(url) ? "youtube" : "other",
   };
+}
+
+// Where a cover is copied to: Herdr only draws images from its own folder, and caches them by name.
+export function coverFile(url) {
+  if (!/^(file|https):\/\//.test(url)) return null;
+  let hash = 0;
+  for (const char of url) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+  return `${hash.toString(16)}.${/\.(png|webp)$/i.exec(url)?.[1].toLowerCase() ?? "jpg"}`;
 }
 
 // What is playing wins, then the player shown before, then any paused one.

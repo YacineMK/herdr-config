@@ -1,7 +1,7 @@
-// File tree for the focused terminal's folder.
+// File tree for the focused terminal's folder. Clicking a file opens it in $EDITOR, in a new tab.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, focused, spaces, theme } from "herdr";
+import { exec, focused, run, spaces, theme } from "herdr";
 import { parseListing, visibleRows } from "./tree.js";
 
 // shortcut: draws at most 1000 rows, use v_virtual_list if folders get bigger than that.
@@ -46,7 +46,10 @@ export default class Explorer extends View {
   }
 
   click(entry, cx) {
-    if (!entry.dir) return;
+    if (!entry.dir) {
+      run("tab.new", { name: entry.name, folder: this.root, argv: ["sh", "-c", 'exec ${EDITOR:-micro} "$1"', "edit", entry.path] });
+      return;
+    }
     if (!this.open.delete(entry.path)) this.open.add(entry.path);
     this.load(cx);
     cx.notify();

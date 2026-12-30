@@ -1,9 +1,8 @@
 {
   "layout:tokyo": {
-    "ctrl-shift-e": "activity.explorer",
-    "ctrl-shift-g": "activity.changes",
-    "ctrl-shift-d": "activity.servers",
-    "ctrl-shift-r": "activity.pulls",
+    "ctrl-shift-e": "tab-row.explorer",
+    "ctrl-shift-g": "tab-row.changes",
+    "ctrl-shift-r": "tab-row.pulls",
     "ctrl-shift-s": "pane.split:down"
   }
 }

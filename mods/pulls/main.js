@@ -9,7 +9,7 @@ export default class Pulls extends View {
     this.pulls = [];
     this.load(cx);
     cx.timer.every(120000, (cx) => {
-      if (window()?.active && shared("tokyo.panel") === "pulls") this.load(cx);
+      if (window()?.active && shared("tokyo.panels")?.includes("pulls")) this.load(cx);
     });
   }
 
@@ -40,7 +40,7 @@ export default class Pulls extends View {
 
   row(pull, t) {
     const color = { passing: t.done, failing: t.blocked, running: t.working }[pull.checks] ?? t.dim;
-    return h_flex().id(pull.url).h(48).flex_none().px(8).gap(10).items_center().rounded(6).cursor_pointer()
+    return h_flex().id(pull.url).h(48).flex_none().px(8).gap(10).items_center().rounded(7).cursor_pointer()
       .hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => this.visit(pull.url, cx))
       .child(div().size(7).flex_none().rounded(4).bg(color))
@@ -52,12 +52,12 @@ export default class Pulls extends View {
 
   render() {
     const t = theme();
-    return v_flex().size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
-      .child(h_flex().h(32).flex_none().px(14).items_center().text_size(12.5)
+    return v_flex().size_full().min_h(0).text_color(t.foreground).text_size(13)
+      .child(h_flex().h(36).flex_none().px(14).items_center().text_size(12.5)
         .child(div().flex_1().font_medium().child("Pull requests"))
         .child(div().id("refresh").cursor_pointer().text_color(t.dim).hover((s) => s.text_color(t.foreground))
           .on_click((_e, cx) => this.load(cx)).child("Refresh")))
-      .child(v_flex().id("pulls").flex_1().min_h(0).overflow_y_scrollbar().p(6)
+      .child(v_flex().id("pulls").flex_1().min_h(0).overflow_y_scrollbar().px(6).pb(6)
         .when(Boolean(this.error), (el) => el.child(div().p(8).text_color(t.blocked).child(this.error)))
         .when(!this.error && !this.pulls.length, (el) => el.child(div().p(8).text_color(t.dim).child(this.loaded ? "No open pull requests" : "Loading…")))
         .children(this.pulls.map((pull) => this.row(pull, t))));

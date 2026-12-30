@@ -1,16 +1,19 @@
 // File tree for the focused terminal's folder. Clicking a file opens it in $EDITOR, in a new tab.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { exec, focused, run, spaces, theme } from "herdr";
+import { exec, focused, run, shared, spaces, theme, window } from "herdr";
 import { parseListing, visibleRows } from "./tree.js";
 
 // shortcut: draws at most 1000 rows, use v_virtual_list if folders get bigger than that.
 const MAX_ROWS = 1000;
 
 export default class Explorer extends View {
-  init() {
+  init(_props, cx) {
     this.folders = new Map();
     this.open = new Set();
+    cx.timer.every(5000, (cx) => {
+      if (window()?.active && shared("tokyo.panel") === "explorer") this.load(cx);
+    });
   }
 
   // Follows the focused terminal, and keeps the last folder when focus has none.

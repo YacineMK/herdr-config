@@ -1,0 +1,147 @@
+{
+  "Return the error": {
+    "prefix": "iferr",
+    "body": [
+      "if err != nil {",
+      "\treturn ${1:err}$0",
+      "}"
+    ],
+    "description": "Return the error"
+  },
+  "Return the error with context": {
+    "prefix": "iferrw",
+    "body": [
+      "if err != nil {",
+      "\treturn fmt.Errorf(\"$0: %w\", err)",
+      "}"
+    ],
+    "description": "Return the error with context"
+  },
+  "Main package": {
+    "prefix": "main",
+    "body": [
+      "package main",
+      "",
+      "func main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Main package"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "func ${1:name}($0) error {",
+      "\treturn nil",
+      "}"
+    ],
+    "description": "Function"
+  },
+  "Method": {
+    "prefix": "meth",
+    "body": [
+      "func (${1:s} *${2:Service}) ${3:Name}(ctx context.Context$0) error {",
+      "\treturn nil",
+      "}"
+    ],
+    "description": "Method"
+  },
+  "Struct": {
+    "prefix": "st",
+    "body": [
+      "type ${1:Name} struct {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Struct"
+  },
+  "Interface": {
+    "prefix": "iface",
+    "body": [
+      "type ${1:Name} interface {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Interface"
+  },
+  "Range loop": {
+    "prefix": "forr",
+    "body": [
+      "for _, ${1:v} := range ${2:items} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Range loop"
+  },
+  "HTTP handler": {
+    "prefix": "handler",
+    "body": [
+      "func ${1:handle}(w http.ResponseWriter, r *http.Request) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "HTTP handler"
+  },
+  "Write a JSON response": {
+    "prefix": "writejson",
+    "body": [
+      "w.Header().Set(\"Content-Type\", \"application/json\")",
+      "w.WriteHeader(http.StatusOK)",
+      "if err := json.NewEncoder(w).Encode(${1:data}); err != nil {",
+      "\tlog.Printf(\"write response: %v\", err)",
+      "}$0"
+    ],
+    "description": "Write a JSON response"
+  },
+  "Context with timeout": {
+    "prefix": "ctxt",
+    "body": [
+      "ctx, cancel := context.WithTimeout(${1:ctx}, ${2:5}*time.Second)",
+      "defer cancel()",
+      "$0"
+    ],
+    "description": "Context with timeout"
+  },
+  "Goroutine": {
+    "prefix": "gofunc",
+    "body": [
+      "go func() {",
+      "\t$0",
+      "}()"
+    ],
+    "description": "Goroutine"
+  },
+  "Select on context": {
+    "prefix": "sel",
+    "body": [
+      "select {",
+      "case <-ctx.Done():",
+      "\treturn ctx.Err()",
+      "case ${1:v} := <-${2:ch}:",
+      "\t$0",
+      "}"
+    ],
+    "description": "Select on context"
+  },
+  "Table-driven test": {
+    "prefix": "tdt",
+    "body": [
+      "func Test${1:Name}(t *testing.T) {",
+      "\ttests := []struct {",
+      "\t\tname string",
+      "\t\twant string",
+      "\t}{",
+      "\t\t{name: \"$0\"},",
+      "\t}",
+      "\tfor _, tt := range tests {",
+      "\t\tt.Run(tt.name, func(t *testing.T) {",
+      "\t\t\tif got := ${1:Name}(); got != tt.want {",
+      "\t\t\t\tt.Errorf(\"got %q, want %q\", got, tt.want)",
+      "\t\t\t}",
+      "\t\t})",
+      "\t}",
+      "}"
+    ],
+    "description": "Table-driven test"
+  }
+}

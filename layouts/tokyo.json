@@ -208,6 +208,16 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "id": "activity",
+                  "type": "block",
+                  "size": {
+                    "px": 44
+                  },
+                  "content": {
+                    "mod": "activity"
+                  }
                 }
               ]
             }

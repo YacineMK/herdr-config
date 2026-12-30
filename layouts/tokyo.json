@@ -162,6 +162,29 @@
                           }
                         }
                       }
+                    },
+                    {
+                      "id": "side",
+                      "type": "stack",
+                      "hidden": true,
+                      "active": "changes",
+                      "size": {
+                        "px": 340
+                      },
+                      "min": 240,
+                      "max": 900,
+                      "children": [
+                        {
+                          "id": "changes",
+                          "type": "block",
+                          "content": {
+                            "mod": "changes",
+                            "props": {
+                              "bare": true
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
